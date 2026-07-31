@@ -1,0 +1,139 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * Admin settings for auth_studentemail.
+ *
+ * Appears at: Site Admin → Plugins → Authentication → Manage authentication
+ * then click Settings next to "Student Email (IMAP)".
+ *
+ * @package    auth_studentemail
+ * @copyright  2026 AI Grader
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+if ($ADMIN->fulltree) {
+
+    // -------------------------------------------------------------------------
+    // PHP extension warning
+    // -------------------------------------------------------------------------
+    if (!function_exists('imap_open')) {
+        $settings->add(new admin_setting_heading(
+            'auth_studentemail/noext_warning',
+            '',
+            html_writer::div(
+                get_string('noext_warning', 'auth_studentemail'),
+                'alert alert-danger'
+            )
+        ));
+    }
+
+    // -------------------------------------------------------------------------
+    // IMAP Server Connection
+    // Mirrors the official moodlehq/moodle-auth_imap settings structure.
+    // -------------------------------------------------------------------------
+    $settings->add(new admin_setting_heading(
+        'auth_studentemail/connection_heading',
+        get_string('settings_connection', 'auth_studentemail'),
+        get_string('settings_connection_desc', 'auth_studentemail')
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'auth_studentemail/imap_host',
+        get_string('imap_host', 'auth_studentemail'),
+        get_string('imap_host_desc', 'auth_studentemail'),
+        '',
+        PARAM_TEXT
+    ));
+
+    $settings->add(new admin_setting_configselect(
+        'auth_studentemail/imap_type',
+        get_string('imap_type', 'auth_studentemail'),
+        get_string('imap_type_desc', 'auth_studentemail'),
+        'imap',
+        [
+            'imap' => get_string('imap_type_imap', 'auth_studentemail'),
+            'pop3' => get_string('imap_type_pop3', 'auth_studentemail'),
+            'nntp' => get_string('imap_type_nntp', 'auth_studentemail'),
+        ]
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'auth_studentemail/imap_port',
+        get_string('imap_port', 'auth_studentemail'),
+        get_string('imap_port_desc', 'auth_studentemail'),
+        '993',
+        PARAM_INT
+    ));
+
+    $settings->add(new admin_setting_configselect(
+        'auth_studentemail/imap_encryption',
+        get_string('imap_encryption', 'auth_studentemail'),
+        get_string('imap_encryption_desc', 'auth_studentemail'),
+        'ssl',
+        [
+            'ssl'  => get_string('imap_encryption_ssl', 'auth_studentemail'),
+            'tls'  => get_string('imap_encryption_tls', 'auth_studentemail'),
+            'none' => get_string('imap_encryption_none', 'auth_studentemail'),
+        ]
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_studentemail/imap_novalidate',
+        get_string('imap_novalidate', 'auth_studentemail'),
+        get_string('imap_novalidate_desc', 'auth_studentemail'),
+        '0'
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'auth_studentemail/imap_timeout',
+        get_string('imap_timeout', 'auth_studentemail'),
+        get_string('imap_timeout_desc', 'auth_studentemail'),
+        '10',
+        PARAM_INT
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_studentemail/strip_domain',
+        get_string('strip_domain', 'auth_studentemail'),
+        get_string('strip_domain_desc', 'auth_studentemail'),
+        '0'
+    ));
+
+    // -------------------------------------------------------------------------
+    // Student Email Manager Integration
+    // -------------------------------------------------------------------------
+    $settings->add(new admin_setting_heading(
+        'auth_studentemail/provisioned_heading',
+        get_string('settings_provisioned', 'auth_studentemail'),
+        get_string('settings_provisioned_desc', 'auth_studentemail')
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_studentemail/provisioned_mode',
+        get_string('provisioned_mode', 'auth_studentemail'),
+        get_string('provisioned_mode_desc', 'auth_studentemail'),
+        '1'
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_studentemail/allow_email_username',
+        get_string('allow_email_username', 'auth_studentemail'),
+        get_string('allow_email_username_desc', 'auth_studentemail'),
+        '1'
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_studentemail/require_active',
+        get_string('require_active', 'auth_studentemail'),
+        get_string('require_active_desc', 'auth_studentemail'),
+        '1'
+    ));
+}
