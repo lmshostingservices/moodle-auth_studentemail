@@ -63,7 +63,6 @@ require_once($CFG->libdir . '/authlib.php');
  * (for staff/admins) from a single configurable plugin.
  */
 class auth_plugin_studentemail extends auth_plugin_base {
-
     /** @var string Auth type identifier */
     public $authtype = 'studentemail';
 
@@ -327,7 +326,7 @@ class auth_plugin_studentemail extends auth_plugin_base {
         imap_timeout(IMAP_CLOSETIMEOUT, $timeout);
 
         // Suppress PHP imap warnings — we check return value instead.
-        set_error_handler(static function() { return true; });
+        set_error_handler(static function () { return true; });
         $connection = imap_open($mailbox, $imap_username, $password, OP_HALFOPEN, 1);
         restore_error_handler();
 

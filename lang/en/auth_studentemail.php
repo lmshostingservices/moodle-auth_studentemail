@@ -67,3 +67,5 @@ $string['require_active_desc']        = 'When enabled (recommended), IMAP login 
 $string['noext_warning']              = 'The PHP imap extension is not installed on this server. IMAP authentication will not work until it is installed. On Ubuntu/Debian: <code>apt install php-imap &amp;&amp; systemctl restart apache2</code>. On cPanel servers it is typically already enabled.';
 $string['auth_studentemailfailed']    = 'Login failed. Please check your email address and password.';
 $string['auth_studentemail_noext']    = 'IMAP authentication is unavailable (PHP imap extension missing). Contact your site administrator.';
+
+$string['privacy:metadata'] = 'The auth_studentemail plugin does not store any personal data.';
