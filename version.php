@@ -17,7 +17,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_studentemail';
-$plugin->version   = 2026072300207;
+$plugin->version   = 2026072300;
 $plugin->requires  = 2022041900; // Moodle 4.0+
 $plugin->supported = [400, 500];
 $plugin->maturity  = MATURITY_STABLE;
