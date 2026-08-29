@@ -17,8 +17,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_studentemail';
-$plugin->version   = 2026072300;
+$plugin->version   = 2026082901;
 $plugin->requires  = 2022041900; // Moodle 4.0+
 $plugin->supported = [400, 500];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.3.6'; // BUG FIX: try_provisioned_login() was returning string 'true' instead of boolean true, causing user_login() strict comparison (=== true) to always fail — students could never log in via provisioned mode, always falling through to direct IMAP with bare username. Fixed return type to bool. v1.1.0 — Merged release. Incorporates full moodlehq/moodle-auth_imap feature set (multi-host comma-separated list, imap/pop3/nntp, SSL/TLS/none, novalidate-cert, timeout, strip-domain) PLUS Student Email Manager integration (provisioned email lookup, active-account status gate, login with college email or Moodle username). Requires PHP imap extension.
+$plugin->release   = '1.3.7'; // RELEASE RECOVERY: Republished the reviewed authoritative source under a new immutable tag because the historical tag contained a different source tree. No functional changes.
