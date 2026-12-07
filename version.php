@@ -17,8 +17,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_studentemail';
-$plugin->version   = 2026082901;
+$plugin->version   = 2026120700;
 $plugin->requires  = 2022041900; // Moodle 4.0+
-$plugin->supported = [400, 500];
+$plugin->supported = [400, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.3.7'; // RELEASE RECOVERY: Republished the reviewed authoritative source under a new immutable tag because the historical tag contained a different source tree. No functional changes.
+$plugin->release   = '1.3.8'; // Declares Moodle 5.3 support.
