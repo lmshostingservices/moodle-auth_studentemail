@@ -379,6 +379,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
 
     /**
      * No additional user info to sync from IMAP.
+     *
+     * @param string $username
      */
     public function get_userinfo($username) {
         return [];
@@ -386,6 +388,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
 
     /**
      * Sync roles. Nothing to do for IMAP.
+     *
+     * @param \stdClass $user
      */
     public function sync_roles($user) {
         return;
@@ -393,6 +397,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
 
     /**
      * Save settings from the admin form.
+     *
+     * @param \stdClass $config
      */
     public function process_config($config) {
         set_config('imap_host', trim($config->imap_host ?? ''), 'auth_studentemail');
