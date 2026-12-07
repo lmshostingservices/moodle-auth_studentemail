@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Student Email IMAP Authentication plugin.
@@ -74,9 +82,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
         $this->config   = get_config('auth_studentemail');
     }
 
-    // =========================================================================
     // Main authentication entry point
-    // =========================================================================
+    // =========================================================================.
 
     /**
      * Authenticate a user against IMAP.
@@ -98,9 +105,11 @@ class auth_plugin_studentemail extends auth_plugin_base {
         // Fail-closed only when credentials are present and server says not unlocked.
         if (class_exists('\\auth_studentemail\\unlock_verifier')) {
             if (!\auth_studentemail\unlock_verifier::is_unlocked()) {
-                debugging('auth_studentemail: Plugin not unlocked. ' .
+                debugging(
+                    'auth_studentemail: Plugin not unlocked. ' .
                     '2,000 AI credits required. Visit lms-labs.com to activate.',
-                    DEBUG_NORMAL);
+                    DEBUG_NORMAL
+                );
                 return false;
             }
         }
@@ -111,8 +120,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
             return false;
         }
 
-        $imap_host = trim($this->config->imap_host ?? '');
-        if (empty($imap_host)) {
+        $imaphost = trim($this->config->imap_host ?? '');
+        if (empty($imaphost)) {
             debugging('auth_studentemail: No IMAP host configured. '
                 . 'Visit Site Admin → Plugins → Authentication → Student Email IMAP.', DEBUG_NORMAL);
             return false;
@@ -120,7 +129,7 @@ class auth_plugin_studentemail extends auth_plugin_base {
 
         // ------------------------------------------------------------------
         // MODE 1 — Provisioned Email (Student Email Manager integration)
-        // ------------------------------------------------------------------
+        // ------------------------------------------------------------------.
         if (!empty($this->config->provisioned_mode)) {
             $result = $this->try_provisioned_login($username, $password);
             if ($result === true) {
@@ -131,19 +140,18 @@ class auth_plugin_studentemail extends auth_plugin_base {
                 // Return false WITHOUT falling through to manual auth (prevents bypass).
                 return false;
             }
-            // $result === false → no provisioned record, fall through to direct IMAP.
+            // Note: $result === false → no provisioned record, fall through to direct IMAP.
         }
 
         // ------------------------------------------------------------------
         // MODE 2 — Direct IMAP (mirrors official moodlehq/moodle-auth_imap)
-        //          Staff, admins, or anyone without a provisioned email record.
-        // ------------------------------------------------------------------
+        // Staff, admins, or anyone without a provisioned email record.
+        // ------------------------------------------------------------------.
         return $this->try_direct_imap_login($username, $password);
     }
 
-    // =========================================================================
     // Mode 1: Provisioned email lookup + IMAP
-    // =========================================================================
+    // =========================================================================.
 
     /**
      * Look up the student's provisioned email and attempt IMAP auth with it.
@@ -161,8 +169,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
         }
 
         // Status gate.
-        $require_active = !isset($this->config->require_active) || !empty($this->config->require_active);
-        if ($require_active) {
+        $requireactive = !isset($this->config->require_active) || !empty($this->config->require_active);
+        if ($requireactive) {
             $account = $DB->get_record_sql(
                 'SELECT status FROM {local_studentemail_accounts} WHERE LOWER(email) = LOWER(?)',
                 [$provisioned]
@@ -171,7 +179,10 @@ class auth_plugin_studentemail extends auth_plugin_base {
                 return false;
             }
             if ($account->status !== 'active') {
-                debugging('auth_studentemail: Provisioned account is not active (' . $account->status . '): ' . $provisioned, DEBUG_DEVELOPER);
+                debugging(
+                    'auth_studentemail: Provisioned account is not active (' . $account->status . '): ' . $provisioned,
+                    DEBUG_DEVELOPER
+                );
                 return 'blocked'; // Account exists but suspended/archived — do NOT fall through.
             }
         }
@@ -212,16 +223,14 @@ class auth_plugin_studentemail extends auth_plugin_base {
             }
             $row = $DB->get_record('local_studentemail_accounts', ['userid' => $user->id]);
             return $row ? $row->email : null;
-
         } catch (\dml_exception $e) {
             // Table doesn't exist (local_studentemail not installed).
             return null;
         }
     }
 
-    // =========================================================================
     // Mode 2: Direct IMAP (official auth_imap behaviour)
-    // =========================================================================
+    // =========================================================================.
 
     /**
      * Authenticate using the typed username directly against IMAP.
@@ -248,9 +257,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
         return $this->imap_auth_multi_host($username, $password);
     }
 
-    // =========================================================================
     // Core IMAP connection logic (shared by both modes)
-    // =========================================================================
+    // =========================================================================.
 
     /**
      * Try IMAP authentication across all configured hosts.
@@ -258,11 +266,11 @@ class auth_plugin_studentemail extends auth_plugin_base {
      * Iterates over comma-separated IMAP hosts in order. Returns true as soon
      * as any host accepts the credentials.
      *
-     * @param string $imap_username  Full email or bare username for IMAP login
+     * @param string $imapusername  Full email or bare username for IMAP login
      * @param string $password
      * @return bool
      */
-    private function imap_auth_multi_host(string $imap_username, string $password): bool {
+    private function imap_auth_multi_host(string $imapusername, string $password): bool {
         $hosts = explode(',', $this->config->imap_host ?? '');
 
         foreach ($hosts as $host) {
@@ -270,7 +278,7 @@ class auth_plugin_studentemail extends auth_plugin_base {
             if (empty($host)) {
                 continue;
             }
-            if ($this->imap_connect($host, $imap_username, $password)) {
+            if ($this->imap_connect($host, $imapusername, $password)) {
                 return true;
             }
         }
@@ -287,11 +295,11 @@ class auth_plugin_studentemail extends auth_plugin_base {
      * is fetched), making this fast even on large mailboxes.
      *
      * @param string $host          IMAP server hostname
-     * @param string $imap_username Login username (email or bare username)
+     * @param string $imapusername Login username (email or bare username)
      * @param string $password
      * @return bool
      */
-    private function imap_connect(string $host, string $imap_username, string $password): bool {
+    private function imap_connect(string $host, string $imapusername, string $password): bool {
         $port       = (int)($this->config->imap_port ?? 993);
         $type       = !empty($this->config->imap_type) ? $this->config->imap_type : 'imap';
         $encryption = $this->config->imap_encryption ?? 'ssl';
@@ -309,7 +317,7 @@ class auth_plugin_studentemail extends auth_plugin_base {
             case 'tls':
                 $flags .= '/tls';
                 break;
-            // 'none' = no flag.
+            // Note: 'none' = no flag.
         }
 
         // Skip SSL certificate validation (needed for cPanel self-signed certs).
@@ -320,14 +328,16 @@ class auth_plugin_studentemail extends auth_plugin_base {
         $mailbox = '{' . $host . ':' . $port . $flags . '}INBOX';
 
         // Set per-operation timeouts (mirrors official auth_imap).
-        imap_timeout(IMAP_OPENTIMEOUT,  $timeout);
-        imap_timeout(IMAP_READTIMEOUT,  $timeout);
+        imap_timeout(IMAP_OPENTIMEOUT, $timeout);
+        imap_timeout(IMAP_READTIMEOUT, $timeout);
         imap_timeout(IMAP_WRITETIMEOUT, $timeout);
         imap_timeout(IMAP_CLOSETIMEOUT, $timeout);
 
         // Suppress PHP imap warnings — we check return value instead.
-        set_error_handler(static function () { return true; });
-        $connection = imap_open($mailbox, $imap_username, $password, OP_HALFOPEN, 1);
+        set_error_handler(static function () {
+            return true;
+        });
+        $connection = imap_open($mailbox, $imapusername, $password, OP_HALFOPEN, 1);
         restore_error_handler();
 
         if ($connection) {
@@ -339,7 +349,7 @@ class auth_plugin_studentemail extends auth_plugin_base {
         $errors = imap_errors();
         if ($errors) {
             debugging(
-                'auth_studentemail: IMAP connect failed for [' . $imap_username . '] on ' . $host
+                'auth_studentemail: IMAP connect failed for [' . $imapusername . '] on ' . $host
                 . ': ' . implode('; ', $errors),
                 DEBUG_DEVELOPER
             );
@@ -348,9 +358,8 @@ class auth_plugin_studentemail extends auth_plugin_base {
         return false;
     }
 
-    // =========================================================================
     // Standard auth_plugin_base overrides
-    // =========================================================================
+    // =========================================================================.
 
     /**
      * Password management is handled by cPanel (via local_studentemail admin reset).
@@ -386,16 +395,16 @@ class auth_plugin_studentemail extends auth_plugin_base {
      * Save settings from the admin form.
      */
     public function process_config($config) {
-        set_config('imap_host',           trim($config->imap_host ?? ''),                   'auth_studentemail');
-        set_config('imap_type',           $config->imap_type ?? 'imap',                     'auth_studentemail');
-        set_config('imap_port',           (int)($config->imap_port ?? 993),                 'auth_studentemail');
-        set_config('imap_encryption',     $config->imap_encryption ?? 'ssl',                'auth_studentemail');
-        set_config('imap_novalidate',     !empty($config->imap_novalidate)     ? 1 : 0,     'auth_studentemail');
-        set_config('imap_timeout',        (int)($config->imap_timeout ?? 10),               'auth_studentemail');
-        set_config('strip_domain',        !empty($config->strip_domain)        ? 1 : 0,     'auth_studentemail');
-        set_config('provisioned_mode',    !empty($config->provisioned_mode)    ? 1 : 0,     'auth_studentemail');
-        set_config('allow_email_username',!empty($config->allow_email_username)? 1 : 0,     'auth_studentemail');
-        set_config('require_active',      !empty($config->require_active)      ? 1 : 0,     'auth_studentemail');
+        set_config('imap_host', trim($config->imap_host ?? ''), 'auth_studentemail');
+        set_config('imap_type', $config->imap_type ?? 'imap', 'auth_studentemail');
+        set_config('imap_port', (int)($config->imap_port ?? 993), 'auth_studentemail');
+        set_config('imap_encryption', $config->imap_encryption ?? 'ssl', 'auth_studentemail');
+        set_config('imap_novalidate', !empty($config->imap_novalidate) ? 1 : 0, 'auth_studentemail');
+        set_config('imap_timeout', (int)($config->imap_timeout ?? 10), 'auth_studentemail');
+        set_config('strip_domain', !empty($config->strip_domain) ? 1 : 0, 'auth_studentemail');
+        set_config('provisioned_mode', !empty($config->provisioned_mode) ? 1 : 0, 'auth_studentemail');
+        set_config('allow_email_username', !empty($config->allow_email_username) ? 1 : 0, 'auth_studentemail');
+        set_config('require_active', !empty($config->require_active) ? 1 : 0, 'auth_studentemail');
         return true;
     }
 }

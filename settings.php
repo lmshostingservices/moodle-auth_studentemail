@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Admin settings for auth_studentemail.
@@ -20,10 +28,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
-
     // -------------------------------------------------------------------------
     // PHP extension warning
-    // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------.
     if (!function_exists('imap_open')) {
         $settings->add(new admin_setting_heading(
             'auth_studentemail/noext_warning',
@@ -38,7 +45,7 @@ if ($ADMIN->fulltree) {
     // -------------------------------------------------------------------------
     // IMAP Server Connection
     // Mirrors the official moodlehq/moodle-auth_imap settings structure.
-    // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------.
     $settings->add(new admin_setting_heading(
         'auth_studentemail/connection_heading',
         get_string('settings_connection', 'auth_studentemail'),
@@ -109,7 +116,7 @@ if ($ADMIN->fulltree) {
 
     // -------------------------------------------------------------------------
     // Student Email Manager Integration
-    // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------.
     $settings->add(new admin_setting_heading(
         'auth_studentemail/provisioned_heading',
         get_string('settings_provisioned', 'auth_studentemail'),

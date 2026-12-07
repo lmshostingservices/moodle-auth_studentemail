@@ -25,15 +25,25 @@
 
 namespace auth_studentemail;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Unlock verifier.
+ *
+ * @package    auth_studentemail
+ */
 class unlock_verifier {
+    /** @var string Plugin id. */
     const PLUGIN_ID        = 'studentemailauth';
+    /** @var int Credits required. */
     const CREDITS_REQUIRED = 2000;
+    /** @var string Api url. */
     const API_URL          = 'https://lms-labs.com/api/plugin-unlock/verify';
+    /** @var string Unlock url. */
     const UNLOCK_URL       = 'https://lms-labs.com/api/plugin-unlock';
+    /** @var string Cache key. */
     const CACHE_KEY        = 'auth_studentemail_unlocked';
+    /** @var int Cache duration. */
     const CACHE_DURATION   = 86400; // 24 hours
+    /** @var string Perm key. */
     const PERM_KEY         = 'unlocked_permanently';
 
     /**
@@ -55,10 +65,12 @@ class unlock_verifier {
         // Tier 2: 24-hour positive cache.
         $cache  = \cache::make('core', 'config');
         $cached = $cache->get(self::CACHE_KEY);
-        if ($cached !== false && is_array($cached)
+        if (
+            $cached !== false && is_array($cached)
                 && !empty($cached['unlocked'])
                 && isset($cached['expires'])
-                && $cached['expires'] > time()) {
+                && $cached['expires'] > time()
+        ) {
             set_config(self::PERM_KEY, '1', 'auth_studentemail');
             return true;
         }
@@ -105,11 +117,19 @@ class unlock_verifier {
         return false;
     }
 
+    /**
+     * Clear cache.
+     */
     public static function clear_cache(): void {
         $cache = \cache::make('core', 'config');
         $cache->delete(self::CACHE_KEY);
     }
 
+    /**
+     * Verify with api.
+     *
+     * @return array
+     */
     private static function verify_with_api(): array {
         global $CFG;
         $creds = self::get_credentials();
@@ -144,6 +164,11 @@ class unlock_verifier {
         ];
     }
 
+    /**
+     * Auto unlock.
+     *
+     * @return bool
+     */
     private static function auto_unlock(): bool {
         global $CFG;
         $creds = self::get_credentials();
@@ -173,6 +198,11 @@ class unlock_verifier {
         return false;
     }
 
+    /**
+     * Get credentials.
+     *
+     * @return array
+     */
     private static function get_credentials(): array {
         $siteid = '';
         $apikey = '';
