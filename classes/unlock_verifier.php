@@ -19,7 +19,7 @@
  * Deducts 2,000 credits on first use; permanently unlocks the plugin for this site.
  *
  * @package    auth_studentemail
- * @copyright  2026 AI Grader
+ * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -108,12 +108,7 @@ class unlock_verifier {
         if (self::is_unlocked()) {
             return true;
         }
-        \core\notification::warning(
-            'Student Email IMAP Auth requires <strong>' . number_format(self::CREDITS_REQUIRED) .
-            ' AI credits</strong> to activate. Visit your ' .
-            '<a href="https://lms-labs.com" target="_blank">AI Grader dashboard</a> ' .
-            'to unlock this plugin.'
-        );
+        \core\notification::warning(get_string('unlock_required', 'auth_studentemail', number_format(self::CREDITS_REQUIRED)));
         return false;
     }
 
