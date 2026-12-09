@@ -21,7 +21,7 @@
  * then click Settings next to "Student Email (IMAP)".
  *
  * @package    auth_studentemail
- * @copyright  2026 AI Grader
+ * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -31,7 +31,15 @@ if ($ADMIN->fulltree) {
     // -------------------------------------------------------------------------
     // PHP extension warning
     // -------------------------------------------------------------------------.
-    if (!function_exists('imap_open')) {
+    $demoon = class_exists('\\local_studentemail\\local\\demo_server')
+        && \local_studentemail\local\demo_server::is_enabled();
+    if ($demoon) {
+        $settings->add(new admin_setting_heading(
+            'auth_studentemail/demo_notice',
+            '',
+            html_writer::div(get_string('demo_notice', 'auth_studentemail'), 'alert alert-info')
+        ));
+    } else if (!function_exists('imap_open')) {
         $settings->add(new admin_setting_heading(
             'auth_studentemail/noext_warning',
             '',

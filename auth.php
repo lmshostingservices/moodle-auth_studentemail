@@ -56,7 +56,7 @@
  *   cPanel servers: imap extension is typically already enabled.
  *
  * @package    auth_studentemail
- * @copyright  2026 AI Grader (extended from moodlehq/moodle-auth_imap, GPL v3+)
+ * @copyright  2026 LMS Labs (extended from moodlehq/moodle-auth_imap, GPL v3+)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -100,9 +100,15 @@ class auth_plugin_studentemail extends auth_plugin_base {
             return false;
         }
 
-        // Credit-unlock gate — same mechanism as all other AI Grader time-saving plugins.
+        // Credit-unlock gate — same mechanism as the other LMS Labs plugins.
         // Fail-open when: (a) no credentials configured, (b) API unreachable.
         // Fail-closed only when credentials are present and server says not unlocked.
+        // Demo mode (set in Student Email Manager): check the password against
+        // the built-in demo mail server. Needs no IMAP extension or unlock.
+        if (self::demo_mode()) {
+            return $this->demo_login($username, $password);
+        }
+
         if (class_exists('\\auth_studentemail\\unlock_verifier')) {
             if (!\auth_studentemail\unlock_verifier::is_unlocked()) {
                 debugging(
@@ -152,6 +158,53 @@ class auth_plugin_studentemail extends auth_plugin_base {
 
     // Mode 1: Provisioned email lookup + IMAP
     // =========================================================================.
+
+    /**
+     * Is Student Email Manager's demo mode on?
+     *
+     * @return bool
+     */
+    public static function demo_mode(): bool {
+        return class_exists('\\local_studentemail\\local\\demo_server')
+            && \local_studentemail\local\demo_server::is_enabled();
+    }
+
+    /**
+     * Demo mode sign-in: the student's provisioned mailbox and password are
+     * checked against the built-in demo mail server instead of IMAP.
+     *
+     * @param  string $username Moodle username, or the email address when allowed
+     * @param  string $password Mailbox password
+     * @return bool
+     */
+    private function demo_login(string $username, string $password): bool {
+        global $DB;
+
+        $email = $this->resolve_provisioned_email($username);
+        if (!$email && strpos($username, '@') !== false) {
+            // Not linked to a student: accept a demo mailbox address directly.
+            $email = \local_studentemail\local\demo_server::resolve_login($username) ?: null;
+        }
+        if (!$email) {
+            return false;
+        }
+
+        $requireactive = !isset($this->config->require_active) || !empty($this->config->require_active);
+        if ($requireactive) {
+            $status = $DB->get_field_select(
+                'local_studentemail_accounts',
+                'status',
+                'LOWER(email) = LOWER(?)',
+                [$email],
+                IGNORE_MULTIPLE
+            );
+            if ($status !== false && $status !== 'active') {
+                return false;
+            }
+        }
+
+        return \local_studentemail\local\demo_server::check_password($email, $password);
+    }
 
     /**
      * Look up the student's provisioned email and attempt IMAP auth with it.

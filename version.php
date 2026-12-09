@@ -18,15 +18,15 @@
  * Student Email IMAP Authentication — version information.
  *
  * @package    auth_studentemail
- * @copyright  2026 AI Grader
+ * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_studentemail';
-$plugin->version   = 2026120700;
+$plugin->version   = 2026120900;
 $plugin->requires  = 2022041900; // Moodle 4.0+.
 $plugin->supported = [400, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.3.8'; // Declares Moodle 5.3 support.
+$plugin->release   = '1.3.9'; // Demo mode sign-in.
