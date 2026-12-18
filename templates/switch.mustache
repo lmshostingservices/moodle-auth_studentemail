@@ -1,0 +1,65 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template auth_studentemail/switch
+
+    Lists linked students whose account uses another sign-in method.
+
+    Example context (json):
+    {
+        "intro": "Students sign in with their mailbox password once their account uses Student Email sign-in.",
+        "enabled": true,
+        "manageauthurl": "https://example.com/admin/settings.php?section=manageauths",
+        "hasrows": true,
+        "count": 1,
+        "rows": [{"fullname": "Sam Student", "username": "sam", "email": "sam@students.example.edu", "auth": "Manual accounts"}],
+        "actionurl": "https://example.com/auth/studentemail/switch.php",
+        "sesskey": "abc"
+    }
+}}
+<div class="auth-studentemail-switch">
+    <p>{{intro}}</p>
+    {{^enabled}}
+        <div class="alert alert-warning">{{#str}} switch_notenabled, auth_studentemail, {{manageauthurl}} {{/str}}</div>
+    {{/enabled}}
+    {{#hasrows}}
+        <table class="table table-sm generaltable">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}} fullnameuser, core {{/str}}</th>
+                    <th scope="col">{{#str}} username, core {{/str}}</th>
+                    <th scope="col">{{#str}} switch_mailbox, auth_studentemail {{/str}}</th>
+                    <th scope="col">{{#str}} authentication, core {{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                    <tr><td>{{fullname}}</td><td>{{username}}</td><td>{{email}}</td><td>{{auth}}</td></tr>
+                {{/rows}}
+            </tbody>
+        </table>
+        {{#enabled}}
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" name="action" value="confirm" class="btn btn-primary">{{#str}} switch_button, auth_studentemail, {{count}} {{/str}}</button>
+            </form>
+        {{/enabled}}
+    {{/hasrows}}
+    {{^hasrows}}
+        <p class="alert alert-info">{{#str}} switch_none, auth_studentemail {{/str}}</p>
+    {{/hasrows}}
+</div>

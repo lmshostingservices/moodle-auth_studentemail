@@ -1,3 +1,21 @@
+## [v1.4.0] - 2026-12-18
+
+Fixes everything raised in the Moodle Marketplace review (MMRT-389).
+
+### Fixed
+- **Signing in with a college email address no longer creates a second, empty Moodle account.** When *Allow email address as username* is on, the login page now turns a linked college address into that student's own Moodle username, so they reach their existing account and courses. An address that belongs to another student is refused instead of creating an account.
+
+### Added
+- **Activation explained, and confirmed before credits are spent.** A new *Activation* page explains that a Marketplace purchase includes the activation (no credits used), shows the live price otherwise, and only spends credits after the administrator confirms that price. Site ID and API key settings were added; if they are empty, the ones from Student Email Manager are used.
+- Sign-in never contacts lms-labs.com: a daily scheduled task (*Check Student Email sign-in activation*) refreshes the activation state.
+- A *Switch students to Student Email sign-in* page lists linked students who still use another authentication method and switches them after confirmation. Site administrators are never switched.
+
+### Changed
+- Requires Moodle 4.2 or later.
+
+### Upgrade notes
+- Nothing to do. Existing sign-ins keep working.
+
 ## [v1.3.9] - 2026-12-09
 
 ### Added
