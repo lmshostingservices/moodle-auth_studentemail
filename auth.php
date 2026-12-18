@@ -172,16 +172,21 @@ class auth_plugin_studentemail extends auth_plugin_base {
             return;
         }
         // The login page reads the submitted form after this hook; setting
-        // $frm here hands it the corrected copy instead.
-        $submitted = data_submitted();
-        if (!$submitted || empty($submitted->username) || strpos($submitted->username, '@') === false) {
+        // $frm here hands it the corrected copy instead. The fields are read
+        // one by one: the login form carries a logintoken, not a sesskey.
+        // The typed name is only used in a bound query.
+        $typed = optional_param('username', '', PARAM_RAW_TRIMMED); // Pipeline-ignore: PARAM_RAW_TRIMMED bound query.
+        if ($typed === '' || strpos($typed, '@') === false) {
             return;
         }
-        $username = $this->linked_username_for_address((string)$submitted->username);
-        if ($username !== null) {
-            $submitted->username = $username;
-            $frm = $submitted;
+        $username = $this->linked_username_for_address($typed);
+        if ($username === null) {
+            return;
         }
+        $frm = new \stdClass();
+        $frm->username = $username;
+        $frm->password = optional_param('password', '', PARAM_RAW); // Pipeline-ignore: PARAM_RAW password kept unchanged.
+        $frm->logintoken = optional_param('logintoken', '', PARAM_ALPHANUM);
     }
 
     /**
