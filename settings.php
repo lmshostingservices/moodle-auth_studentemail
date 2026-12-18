@@ -27,7 +27,51 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Activation page (Moodle Marketplace purchase or LMS Labs credits) and the
+// page that switches linked students to this sign-in method.
+$ADMIN->add('authsettings', new admin_externalpage(
+    'auth_studentemail_unlock',
+    get_string('unlock_title', 'auth_studentemail'),
+    new moodle_url('/auth/studentemail/unlock.php'),
+    'moodle/site:config'
+));
+$ADMIN->add('authsettings', new admin_externalpage(
+    'auth_studentemail_switch',
+    get_string('switch_title', 'auth_studentemail'),
+    new moodle_url('/auth/studentemail/switch.php'),
+    'moodle/site:config'
+));
+
 if ($ADMIN->fulltree) {
+    // Activation notice on this plugin's own settings page only. It reads the
+    // stored state and makes no request to lms-labs.com.
+    if (
+        optional_param('section', '', PARAM_ALPHANUMEXT) === 'authsettingstudentemail'
+            && !\auth_studentemail\unlock_verifier::can_sign_in()
+    ) {
+        \auth_studentemail\unlock_verifier::show_unlock_notice();
+    }
+
+    // LMS Labs activation.
+    $settings->add(new admin_setting_heading(
+        'auth_studentemail/activation_heading',
+        get_string('activation_heading', 'auth_studentemail'),
+        get_string('activation_heading_desc', 'auth_studentemail', (new moodle_url('/auth/studentemail/unlock.php'))->out(false))
+    ));
+    $settings->add(new admin_setting_configtext(
+        'auth_studentemail/siteid',
+        get_string('siteid', 'auth_studentemail'),
+        get_string('siteid_desc', 'auth_studentemail'),
+        '',
+        PARAM_ALPHANUMEXT
+    ));
+    $settings->add(new admin_setting_configpasswordunmask(
+        'auth_studentemail/apikey',
+        get_string('apikey', 'auth_studentemail'),
+        get_string('apikey_desc', 'auth_studentemail'),
+        ''
+    ));
+
     // -------------------------------------------------------------------------
     // PHP extension warning
     // -------------------------------------------------------------------------.
@@ -125,10 +169,12 @@ if ($ADMIN->fulltree) {
     // -------------------------------------------------------------------------
     // Student Email Manager Integration
     // -------------------------------------------------------------------------.
+    $switchurl = (new moodle_url('/auth/studentemail/switch.php'))->out(false);
     $settings->add(new admin_setting_heading(
         'auth_studentemail/provisioned_heading',
         get_string('settings_provisioned', 'auth_studentemail'),
         get_string('settings_provisioned_desc', 'auth_studentemail')
+            . ' ' . get_string('switch_settingslink', 'auth_studentemail', $switchurl)
     ));
 
     $settings->add(new admin_setting_configcheckbox(

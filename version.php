@@ -25,8 +25,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_studentemail';
-$plugin->version   = 2026120900;
-$plugin->requires  = 2022041900; // Moodle 4.0+.
-$plugin->supported = [400, 503];
+$plugin->version   = 2026121800;
+$plugin->requires  = 2023042400; // Moodle 4.2+.
+$plugin->supported = [402, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.3.9'; // Demo mode sign-in.
+$plugin->release_prev = '1.3.9';
+$plugin->release   = '1.4.0'; // Moodle Marketplace review fixes.

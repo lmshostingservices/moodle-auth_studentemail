@@ -100,24 +100,26 @@ class auth_plugin_studentemail extends auth_plugin_base {
             return false;
         }
 
-        // Credit-unlock gate — same mechanism as the other LMS Labs plugins.
-        // Fail-open when: (a) no credentials configured, (b) API unreachable.
-        // Fail-closed only when credentials are present and server says not unlocked.
+        // A college address that belongs to a linked student may only sign in
+        // to that student's own Moodle account. Moodle looks the typed name up
+        // as a username, so without this it would create a second, empty
+        // account named after the address. The login page maps the address to
+        // the right username first (loginpage_hook()); anything that still
+        // arrives with the address is refused rather than given a new account.
+        if (!$this->linked_address_matches_user($username)) {
+            return false;
+        }
+
         // Demo mode (set in Student Email Manager): check the password against
-        // the built-in demo mail server. Needs no IMAP extension or unlock.
+        // the built-in demo mail server. Needs no IMAP extension or activation.
         if (self::demo_mode()) {
             return $this->demo_login($username, $password);
         }
 
-        if (class_exists('\\auth_studentemail\\unlock_verifier')) {
-            if (!\auth_studentemail\unlock_verifier::is_unlocked()) {
-                debugging(
-                    'auth_studentemail: Plugin not unlocked. ' .
-                    '2,000 AI credits required. Visit lms-labs.com to activate.',
-                    DEBUG_NORMAL
-                );
-                return false;
-            }
+        // Activation: reads the stored state only. Sign-in never contacts
+        // lms-labs.com and never spends credits.
+        if (!\auth_studentemail\unlock_verifier::can_sign_in()) {
+            return false;
         }
 
         if (!function_exists('imap_open')) {
@@ -154,6 +156,74 @@ class auth_plugin_studentemail extends auth_plugin_base {
         // Staff, admins, or anyone without a provisioned email record.
         // ------------------------------------------------------------------.
         return $this->try_direct_imap_login($username, $password);
+    }
+
+    /**
+     * Login page hook: a typed college address becomes the linked student's username.
+     *
+     * Moodle finds the account to sign in to by username. When "Allow email
+     * address as username" is on and the typed address is the mailbox of a
+     * linked student, the form value is replaced with that student's Moodle
+     * username, so they reach their own account with their courses.
+     */
+    public function loginpage_hook() {
+        global $frm;
+        if (empty($this->config->allow_email_username)) {
+            return;
+        }
+        // The login page reads the submitted form after this hook; setting
+        // $frm here hands it the corrected copy instead.
+        $submitted = data_submitted();
+        if (!$submitted || empty($submitted->username) || strpos($submitted->username, '@') === false) {
+            return;
+        }
+        $username = $this->linked_username_for_address((string)$submitted->username);
+        if ($username !== null) {
+            $submitted->username = $username;
+            $frm = $submitted;
+        }
+    }
+
+    /**
+     * The Moodle username of the student linked to a college address.
+     *
+     * @param string $address Typed address.
+     * @return string|null Username, or null when the address is not linked to a current user.
+     */
+    private function linked_username_for_address(string $address): ?string {
+        global $DB;
+        try {
+            $username = $DB->get_field_sql(
+                'SELECT u.username
+                   FROM {local_studentemail_accounts} a
+                   JOIN {user} u ON u.id = a.userid AND u.deleted = 0
+                  WHERE LOWER(a.email) = LOWER(?)',
+                [trim($address)],
+                IGNORE_MULTIPLE
+            );
+        } catch (\dml_exception $e) {
+            // Student Email Manager is not installed.
+            return null;
+        }
+        return $username === false ? null : (string)$username;
+    }
+
+    /**
+     * Whether a typed name may sign in to the account Moodle will use for it.
+     *
+     * A typed address that is linked to a student is accepted only when it is
+     * also that student's own username. Otherwise Moodle would sign in to (or
+     * create) a different account.
+     *
+     * @param string $username Typed username.
+     * @return bool
+     */
+    private function linked_address_matches_user(string $username): bool {
+        if (strpos($username, '@') === false) {
+            return true;
+        }
+        $linked = $this->linked_username_for_address($username);
+        return $linked === null || \core_text::strtolower($linked) === \core_text::strtolower(trim($username));
     }
 
     // Mode 1: Provisioned email lookup + IMAP
